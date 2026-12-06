@@ -2,6 +2,7 @@ package com.argon.launcher.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -70,6 +71,7 @@ fun resolveIconShape(shapeType: IconShapeType, cornerRadiusDp: Float): Shape = w
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ArgonAppIcon(
     label: String,
@@ -176,6 +178,7 @@ fun ArgonAppIcon(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ArgonFolderIcon(
     name: String,
