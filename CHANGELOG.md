@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.0] - 2026-12-06
+### Added
+- **Clock Designer (`ArgonClockWidget`):** 5 clock styles (`DIGITAL`, `MINIMAL`, `BINARY`, `ORBIT`, `ANALOG`) with live date and `BatteryManager` status.
+- **Home Profiles:** Switchable named home & dock profiles (`saveCurrentAsProfile`, `switchProfile`, `deleteProfile`) in ARGON Studio.
+- **QWERTY Typo-Tolerant Search:** Added QWERTY keyboard-neighbor fuzzy fallback to `ArgonSearchEngine` with unit test coverage.
+- **Terminal Bridge (`TerminalBridge`):** Honest detection and direct launch of installed Android terminal apps (Termux, ConnectBot, JuiceSSH).
+- **Release Assets:** Included `ci.yml` and `release.yml` workflow files on GitHub Release pages alongside Debug & Release APKs.
+
 ## [1.1.0-recovery] - 2026-12-06
 ### Restored
 - **Supernova:** Full 16 `IconShapeType` geometries (Squircle, Pebble, Vessel, Flower, Platform, Polygons), `IconGlassMode` (`OFF`, `FROSTED`, `CLEAR`, `SMOKED`), and all 16 `PageTransitionType` scroll effects.

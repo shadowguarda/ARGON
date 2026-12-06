@@ -14,6 +14,7 @@ import com.argon.launcher.core.data.AppEntry
 import com.argon.launcher.core.data.IconPackInfo
 import com.argon.launcher.core.model.ArgonConfig
 import com.argon.launcher.core.model.ArgonTheme
+import com.argon.launcher.core.model.ClockConfig
 import com.argon.launcher.core.model.DockConfig
 import com.argon.launcher.core.model.DrawerCategory
 import com.argon.launcher.core.model.DrawerConfig
@@ -23,6 +24,7 @@ import com.argon.launcher.core.model.GestureConfig
 import com.argon.launcher.core.model.HomeConfig
 import com.argon.launcher.core.model.HomeItem
 import com.argon.launcher.core.model.HomePage
+import com.argon.launcher.core.model.HomeProfile
 import com.argon.launcher.core.search.SearchCandidate
 import com.argon.launcher.core.search.SearchResultItem
 import com.argon.launcher.core.theme.ArgonResolvedPalette
@@ -542,6 +544,57 @@ class LauncherViewModel(private val graph: AppGraph) : ViewModel() {
 
     fun updateGestures(transform: (GestureConfig) -> GestureConfig) {
         graph.configRepository.updateAsync { cfg -> cfg.copy(gestures = transform(cfg.gestures)) }
+    }
+
+    fun updateClock(transform: (ClockConfig) -> ClockConfig) {
+        graph.configRepository.updateAsync { cfg -> cfg.copy(clock = transform(cfg.clock)) }
+    }
+
+    fun saveCurrentAsProfile(name: String) {
+        val trimmed = name.trim()
+        if (trimmed.isEmpty()) return
+        graph.configRepository.updateAsync { cfg ->
+            val newId = "profile_${UUID.randomUUID()}"
+            val savedCurrent = cfg.profiles.map { p ->
+                if (p.id == cfg.activeProfileId) {
+                    p.copy(homePages = cfg.homePages, dockItems = cfg.dockItems)
+                } else p
+            }
+            val created = HomeProfile(
+                id = newId,
+                name = trimmed,
+                homePages = cfg.homePages,
+                dockItems = cfg.dockItems
+            )
+            cfg.copy(profiles = savedCurrent + created, activeProfileId = newId)
+        }
+    }
+
+    fun switchProfile(profileId: String) {
+        graph.configRepository.updateAsync { cfg ->
+            val target = cfg.profiles.find { it.id == profileId } ?: return@updateAsync cfg
+            val updatedProfiles = cfg.profiles.map { p ->
+                if (p.id == cfg.activeProfileId) {
+                    p.copy(homePages = cfg.homePages, dockItems = cfg.dockItems)
+                } else p
+            }
+            cfg.copy(
+                profiles = updatedProfiles,
+                activeProfileId = profileId,
+                homePages = target.homePages,
+                dockItems = target.dockItems
+            )
+        }
+    }
+
+    fun deleteProfile(profileId: String) {
+        graph.configRepository.updateAsync { cfg ->
+            val remaining = cfg.profiles.filterNot { it.id == profileId }
+            val nextActive = if (cfg.activeProfileId == profileId) {
+                remaining.firstOrNull()?.id ?: "default"
+            } else cfg.activeProfileId
+            cfg.copy(profiles = remaining, activeProfileId = nextActive)
+        }
     }
 
     fun exportThemeJson(): String = ArgonThemeEngine.exportThemeJson(uiState.value.config.theme)

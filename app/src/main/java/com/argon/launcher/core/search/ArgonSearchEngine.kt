@@ -82,8 +82,38 @@ class ArgonSearchEngine {
         val normPkg = normalize(candidate.packageName)
         if (normPkg.contains(normQuery)) return 50 + usageBoost
 
+        if (normQuery.length >= 3 && isQwertyTypoMatch(normQuery, normLabel)) return 40 + usageBoost
+
         return 0
     }
+
+    private fun isQwertyTypoMatch(needle: String, haystack: String): Boolean {
+        if (needle.length > haystack.length) return false
+        var ni = 0
+        var hi = 0
+        var typos = 0
+        while (ni < needle.length && hi < haystack.length) {
+            val nc = needle[ni]
+            val hc = haystack[hi]
+            if (nc == hc) {
+                ni++
+            } else if (typos == 0 && (qwertyNeighbors[nc]?.contains(hc) == true)) {
+                typos++
+                ni++
+            }
+            hi++
+        }
+        return ni == needle.length
+    }
+
+    private val qwertyNeighbors: Map<Char, String> = mapOf(
+        'q' to "wa", 'w' to "qesa", 'e' to "wrds", 'r' to "etdf", 't' to "ryfg",
+        'y' to "tugh", 'u' to "yijh", 'i' to "uokj", 'o' to "iplk", 'p' to "ol",
+        'a' to "qwsz", 's' to "awedxz", 'd' to "serfcx", 'f' to "drtgvc",
+        'g' to "ftyhbv", 'h' to "gyujnb", 'j' to "huikmn", 'k' to "jiolm", 'l' to "kop",
+        'z' to "asx", 'x' to "zsdc", 'c' to "xdfv", 'v' to "cfgb",
+        'b' to "vghn", 'n' to "bhjm", 'm' to "njk"
+    )
 
     private fun isSubsequence(needle: String, haystack: String): Boolean {
         var ni = 0

@@ -59,6 +59,30 @@ enum class CategoryBarPosition {
 }
 
 @Serializable
+enum class ClockStyleType {
+    DIGITAL, MINIMAL, BINARY, ORBIT, ANALOG
+}
+
+@Serializable
+data class ClockConfig(
+    val enabled: Boolean = true,
+    val style: ClockStyleType = ClockStyleType.DIGITAL,
+    val showDate: Boolean = true,
+    val showBattery: Boolean = true,
+    val showSeconds: Boolean = false,
+    val use24Hour: Boolean = true,
+    val sizeScale: Float = 1.0f
+)
+
+@Serializable
+data class HomeProfile(
+    val id: String,
+    val name: String,
+    val homePages: List<HomePage> = listOf(HomePage(id = "page_0")),
+    val dockItems: List<HomeItem> = emptyList()
+)
+
+@Serializable
 enum class DrawerLayoutType {
     GRID, LIST, PAGED
 }
@@ -246,8 +270,11 @@ data class ArgonConfig(
     val dock: DockConfig = DockConfig(),
     val drawer: DrawerConfig = DrawerConfig(),
     val gestures: GestureConfig = GestureConfig(),
+    val clock: ClockConfig = ClockConfig(),
     val homePages: List<HomePage> = listOf(HomePage(id = "page_0")),
     val dockItems: List<HomeItem> = emptyList(),
+    val profiles: List<HomeProfile> = emptyList(),
+    val activeProfileId: String = "default",
     val hiddenApps: Set<String> = emptySet(),
     val customCategories: List<DrawerCategory> = emptyList(),
     val drawerFolders: List<DrawerFolder> = emptyList(),

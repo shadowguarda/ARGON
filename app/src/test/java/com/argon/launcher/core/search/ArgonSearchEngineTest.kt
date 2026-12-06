@@ -38,6 +38,12 @@ class ArgonSearchEngineTest {
     }
 
     @Test
+    fun qwertyTypoFallbackFindsCloseMatch() {
+        val results = engine.searchApps("csmera", sampleApps)
+        assertTrue(results.any { it.candidate.key == "cam" })
+    }
+
+    @Test
     fun calculatorEvaluatesValidExpressions() {
         val res = engine.evaluateMath("2 + 3 * 4")
         assertNotNull(res)

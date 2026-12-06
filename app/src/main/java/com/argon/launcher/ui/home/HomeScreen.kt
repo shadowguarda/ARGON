@@ -88,6 +88,7 @@ import com.argon.launcher.core.model.HomeItem
 import com.argon.launcher.core.model.HomePage
 import com.argon.launcher.core.model.PageTransitionType
 import com.argon.launcher.core.theme.ArgonResolvedPalette
+import com.argon.launcher.designers.clock.ArgonClockWidget
 import com.argon.launcher.ui.LauncherUiState
 import com.argon.launcher.ui.LauncherViewModel
 import com.argon.launcher.ui.components.ArgonAppIcon
@@ -173,6 +174,13 @@ fun HomeScreen(
                 .fillMaxSize()
                 .padding(top = statusPadding + 8.dp, bottom = navPadding + 8.dp)
         ) {
+            // Built-in Multi-Style Clock & Battery Widget
+            ArgonClockWidget(
+                clock = config.clock,
+                palette = palette,
+                fontFamily = fontFamily
+            )
+
             // Optional Top Glass Search Pill
             if (config.home.showSearchBar) {
                 LiquidGlassSurface(

@@ -67,6 +67,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.argon.launcher.core.model.CategoryBarPosition
+import com.argon.launcher.core.model.ClockStyleType
 import com.argon.launcher.core.model.DrawerLayoutType
 import com.argon.launcher.core.model.FontFamilyType
 import com.argon.launcher.core.model.GestureActionType
@@ -76,6 +77,7 @@ import com.argon.launcher.core.model.PageTransitionType
 import com.argon.launcher.core.model.ThemeMode
 import com.argon.launcher.core.theme.ArgonResolvedPalette
 import com.argon.launcher.core.theme.ArgonThemeEngine
+import com.argon.launcher.integrations.terminal.TerminalBridge
 import com.argon.launcher.service.ArgonAccessibilityService
 import com.argon.launcher.service.ArgonNotificationListener
 import com.argon.launcher.ui.LauncherUiState
@@ -88,11 +90,13 @@ import kotlin.math.roundToInt
 private enum class StudioSection(val title: String) {
     THEMES("Themes"),
     HOME("Home"),
+    CLOCK("Clock"),
     DRAWER("Drawer"),
     DOCK("Dock"),
     ICONS("Icons"),
     GLASS("Glass & Type"),
     GESTURES("Gestures"),
+    PROFILES("Profiles"),
     BACKUP("Backup")
 }
 
@@ -801,6 +805,166 @@ fun CustomizationStudioScreen(
                                         text = if (connected) "Notification Badges: Active" else "Enable Notification Badges",
                                         color = palette.textPrimary
                                     )
+                                }
+                            }
+                        }
+                    }
+
+                    StudioSection.CLOCK -> {
+                        item {
+                            StudioCard(palette) {
+                                StudioToggleRow(
+                                    title = "Show Clock Widget",
+                                    subtitle = "Built-in multi-style clock & battery readout",
+                                    checked = config.clock.enabled,
+                                    palette = palette
+                                ) { v -> viewModel.updateClock { it.copy(enabled = v) } }
+
+                                EnumSelectorRow(
+                                    title = "Clock Style",
+                                    options = ClockStyleType.entries,
+                                    selected = config.clock.style,
+                                    labelOf = { it.name.lowercase().replaceFirstChar(Char::uppercase) },
+                                    palette = palette
+                                ) { s -> viewModel.updateClock { it.copy(style = s) } }
+
+                                StudioToggleRow(
+                                    title = "24-Hour Format",
+                                    subtitle = "Use 24h instead of 12h AM/PM",
+                                    checked = config.clock.use24Hour,
+                                    palette = palette
+                                ) { v -> viewModel.updateClock { it.copy(use24Hour = v) } }
+
+                                StudioToggleRow(
+                                    title = "Show Date",
+                                    subtitle = "Display day and date below clock",
+                                    checked = config.clock.showDate,
+                                    palette = palette
+                                ) { v -> viewModel.updateClock { it.copy(showDate = v) } }
+
+                                StudioToggleRow(
+                                    title = "Show Battery",
+                                    subtitle = "Live battery percentage & charging icon",
+                                    checked = config.clock.showBattery,
+                                    palette = palette
+                                ) { v -> viewModel.updateClock { it.copy(showBattery = v) } }
+
+                                StudioToggleRow(
+                                    title = "Show Seconds",
+                                    subtitle = "Live 1-second tick updates",
+                                    checked = config.clock.showSeconds,
+                                    palette = palette
+                                ) { v -> viewModel.updateClock { it.copy(showSeconds = v) } }
+
+                                StudioSliderRow(
+                                    title = "Clock Size Scale",
+                                    value = config.clock.sizeScale,
+                                    range = 0.7f..1.4f,
+                                    steps = 0,
+                                    displayValue = "${String.format("%.2f", config.clock.sizeScale)}x",
+                                    palette = palette
+                                ) { v -> viewModel.updateClock { it.copy(sizeScale = v) } }
+                            }
+                        }
+                    }
+
+                    StudioSection.PROFILES -> {
+                        item {
+                            var newProfileName by remember { mutableStateOf("") }
+                            StudioCard(palette) {
+                                Text(
+                                    text = "Home Screen Profiles (ARK-inspired)",
+                                    color = palette.textPrimary,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    OutlinedTextField(
+                                        value = newProfileName,
+                                        onValueChange = { newProfileName = it },
+                                        label = { Text("Profile Name") },
+                                        singleLine = true,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Button(
+                                        onClick = {
+                                            viewModel.saveCurrentAsProfile(newProfileName)
+                                            newProfileName = ""
+                                            statusBanner = "Home profile saved"
+                                        },
+                                        colors = ButtonDefaults.buttonColors(containerColor = palette.accent)
+                                    ) {
+                                        Text("Save", color = Color.White)
+                                    }
+                                }
+                                Spacer(modifier = Modifier.height(10.dp))
+                                config.profiles.forEach { profile ->
+                                    val active = profile.id == config.activeProfileId
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .background(if (active) palette.accent.copy(alpha = 0.18f) else Color.Transparent)
+                                            .clickable { viewModel.switchProfile(profile.id) }
+                                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = if (active) "${profile.name} (Active)" else profile.name,
+                                            color = if (active) palette.accent else palette.textPrimary,
+                                            fontWeight = FontWeight.Medium
+                                        )
+                                        Text(
+                                            text = "Delete",
+                                            color = Color(0xFFF87171),
+                                            fontSize = 12.sp,
+                                            modifier = Modifier.clickable { viewModel.deleteProfile(profile.id) }
+                                        )
+                                    }
+                                }
+                                if (config.profiles.isEmpty()) {
+                                    Text(
+                                        text = "Save your current home & dock layout as a switchable profile (e.g. Work, Weekend, Minimal).",
+                                        color = palette.textSecondary,
+                                        fontSize = 12.sp
+                                    )
+                                }
+                            }
+                        }
+
+                        item {
+                            val terminals = remember { TerminalBridge.findInstalledTerminals(context) }
+                            StudioCard(palette) {
+                                Text(
+                                    text = "Terminal Integration",
+                                    color = palette.textPrimary,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Spacer(modifier = Modifier.height(6.dp))
+                                if (terminals.isEmpty()) {
+                                    Text(
+                                        text = "No supported terminal app detected (Termux, ConnectBot). Install Termux to launch terminal sessions directly from ARGON.",
+                                        color = palette.textSecondary,
+                                        fontSize = 12.sp
+                                    )
+                                } else {
+                                    terminals.forEach { term ->
+                                        OutlinedButton(
+                                            onClick = { TerminalBridge.launchTerminal(context, term.packageName) },
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(vertical = 4.dp)
+                                        ) {
+                                            Text("Launch ${term.label}", color = palette.textPrimary)
+                                        }
+                                    }
                                 }
                             }
                         }
