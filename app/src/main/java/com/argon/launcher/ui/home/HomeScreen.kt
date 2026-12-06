@@ -674,9 +674,6 @@ private fun HomePageGrid(
                         PageTransitionType.SIMPLE -> {
                             translationX = -pageOffset * (1f - abs(pageOffset)) * pageWidth * 0.25f
                         }
-                        PageTransitionType.FADE -> {
-                            alpha = (1f - abs(pageOffset)).coerceIn(0f, 1f)
-                        }
                         PageTransitionType.ZOOM -> {
                             val s = (1f - abs(pageOffset) * 0.15f).coerceIn(0.85f, 1f)
                             scaleX = s
