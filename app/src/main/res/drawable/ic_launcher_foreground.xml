@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer futuristic crystal A -->
+    <path android:pathData="M54,24 L79,78 L67,78 L54,49 L41,78 L29,78 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="32"
+                android:startY="24"
+                android:endX="76"
+                android:endY="78"
+                android:type="linear">
+                <item android:offset="0" android:color="#FF7DD3FC" />
+                <item android:offset="0.5" android:color="#FF38BDF8" />
+                <item android:offset="1" android:color="#FF818CF8" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Inner glass prism crossbar -->
+    <path
+        android:pathData="M43,64 L65,64 L61,72 L47,72 Z"
+        android:fillColor="#E6FFFFFF" />
+    <!-- Specular highlight -->
+    <path
+        android:pathData="M54,24 L61,39 L54,49 L47,39 Z"
+        android:fillColor="#66FFFFFF" />
+</vector>
