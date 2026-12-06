@@ -346,6 +346,7 @@ fun HomeScreen(
                                         fontFamily = fontFamily,
                                         fontScale = config.theme.fontScale,
                                         badgeCount = state.badges[app.packageName] ?: 0,
+                                        iconGlass = config.theme.iconGlass,
                                         onClick = { viewModel.launchApp(app) },
                                         onLongClick = { contextItem = -1 to item },
                                         modifier = Modifier.weight(1f)
@@ -660,29 +661,96 @@ private fun HomePageGrid(
 
     BoxWithConstraints(
         modifier = modifier
-            .padding(horizontal = 14.dp, vertical = 8.dp)
+            .padding(horizontal = config.home.gapsOutDp.dp, vertical = 8.dp)
             .graphicsLayer {
-                when (transitionType) {
-                    PageTransitionType.NONE -> Unit
-                    PageTransitionType.FADE -> alpha = (1f - abs(pageOffset)).coerceIn(0f, 1f)
-                    PageTransitionType.ZOOM -> {
-                        val s = (1f - abs(pageOffset) * 0.18f).coerceIn(0.8f, 1f)
-                        scaleX = s
-                        scaleY = s
-                        alpha = (1f - abs(pageOffset) * 0.6f).coerceIn(0f, 1f)
-                    }
-                    PageTransitionType.DEPTH -> {
-                        if (pageOffset < 0f) {
-                            val s = (1f + pageOffset * 0.2f).coerceIn(0.75f, 1f)
+                if (abs(pageOffset) >= 1f) {
+                    alpha = 0f
+                } else {
+                    alpha = 1f
+                    val pageWidth = size.width
+                    val pageHeight = size.height
+                    when (transitionType) {
+                        PageTransitionType.NONE -> Unit
+                        PageTransitionType.SIMPLE -> {
+                            translationX = -pageOffset * (1f - abs(pageOffset)) * pageWidth * 0.25f
+                        }
+                        PageTransitionType.ZOOM -> {
+                            val s = (1f - abs(pageOffset) * 0.15f).coerceIn(0.85f, 1f)
                             scaleX = s
                             scaleY = s
-                            alpha = (1f + pageOffset).coerceIn(0f, 1f)
+                            alpha = (1f - abs(pageOffset) * 0.5f).coerceIn(0f, 1f)
                         }
-                    }
-                    PageTransitionType.CUBE -> {
-                        cameraDistance = 16f * density.density
-                        rotationY = -45f * pageOffset
-                        transformOrigin = TransformOrigin(if (pageOffset < 0) 1f else 0f, 0.5f)
+                        PageTransitionType.ACCORDION -> {
+                            transformOrigin = TransformOrigin(if (pageOffset < 0f) 0f else 1f, 0.5f)
+                            scaleX = (1f - abs(pageOffset)).coerceIn(0f, 1f)
+                        }
+                        PageTransitionType.FLIP -> {
+                            cameraDistance = 16f * density.density
+                            rotationY = 180f * pageOffset
+                            alpha = if (abs(pageOffset) > 0.5f) 0f else 1f
+                        }
+                        PageTransitionType.FLIP_VERTICAL -> {
+                            cameraDistance = 16f * density.density
+                            rotationX = -180f * pageOffset
+                            alpha = if (abs(pageOffset) > 0.5f) 0f else 1f
+                        }
+                        PageTransitionType.DEPTH -> {
+                            if (pageOffset < 0f) {
+                                val s = (1f + pageOffset * 0.25f).coerceIn(0.75f, 1f)
+                                scaleX = s
+                                scaleY = s
+                                alpha = (1f + pageOffset).coerceIn(0f, 1f)
+                            }
+                        }
+                        PageTransitionType.CUBE -> {
+                            cameraDistance = 16f * density.density
+                            rotationY = -45f * pageOffset
+                            transformOrigin = TransformOrigin(if (pageOffset < 0f) 1f else 0f, 0.5f)
+                        }
+                        PageTransitionType.CARD_STACK -> {
+                            if (pageOffset < 0f) {
+                                translationX = -pageOffset * pageWidth * 0.85f
+                                val s = (1f + pageOffset * 0.1f).coerceIn(0.9f, 1f)
+                                scaleX = s
+                                scaleY = s
+                                alpha = (1f + pageOffset).coerceIn(0f, 1f)
+                            }
+                        }
+                        PageTransitionType.TABLET -> {
+                            cameraDistance = 16f * density.density
+                            rotationY = 25f * pageOffset
+                            val s = (1f - abs(pageOffset) * 0.12f).coerceIn(0.88f, 1f)
+                            scaleX = s
+                            scaleY = s
+                        }
+                        PageTransitionType.REVOLVING_DOOR -> {
+                            cameraDistance = 16f * density.density
+                            transformOrigin = TransformOrigin(if (pageOffset < 0f) 0f else 1f, 0.5f)
+                            rotationY = -60f * pageOffset
+                        }
+                        PageTransitionType.IN_AND_OUT -> {
+                            val s = (1f - abs(pageOffset) * 0.35f).coerceIn(0.65f, 1f)
+                            scaleX = s
+                            scaleY = s
+                        }
+                        PageTransitionType.GLASS -> {
+                            alpha = (1f - abs(pageOffset) * 0.85f).coerceIn(0f, 1f)
+                            translationX = -pageOffset * pageWidth * 0.18f
+                        }
+                        PageTransitionType.WIPE -> {
+                            alpha = (1f - abs(pageOffset)).coerceIn(0f, 1f)
+                        }
+                        PageTransitionType.ZOOM_FADE -> {
+                            val s = (1f + abs(pageOffset) * 0.2f).coerceIn(1f, 1.2f)
+                            scaleX = s
+                            scaleY = s
+                            alpha = (1f - abs(pageOffset) * 1.2f).coerceIn(0f, 1f)
+                        }
+                        PageTransitionType.THROW -> {
+                            translationY = -abs(pageOffset) * pageHeight * 0.25f
+                            rotationZ = pageOffset * 18f
+                            alpha = (1f - abs(pageOffset)).coerceIn(0f, 1f)
+                        }
                     }
                 }
             }
@@ -706,7 +774,7 @@ private fun HomePageGrid(
                 modifier = Modifier
                     .offset { IntOffset(x, y) }
                     .size(itemWidthDp, itemHeightDp)
-                    .padding(4.dp)
+                    .padding((config.home.gapsInDp / 2f).dp)
                     .then(
                         if (!config.home.lockLayout) {
                             Modifier.pointerInput(item.id, cols, rows, cellWidthPx, cellHeightPx) {
@@ -766,6 +834,10 @@ private fun HomePageGrid(
                                 fontFamily = fontFamily,
                                 fontScale = config.theme.fontScale,
                                 badgeCount = state.badges[app.packageName] ?: 0,
+                                iconGlass = config.theme.iconGlass,
+                                tileFramed = config.home.appTiles,
+                                tileBorderWidthDp = config.home.tileBorderWidthDp,
+                                cornerScale = config.theme.cornerScale,
                                 onClick = { viewModel.launchApp(app) },
                                 onLongClick = { onItemLongPress(item) }
                             )

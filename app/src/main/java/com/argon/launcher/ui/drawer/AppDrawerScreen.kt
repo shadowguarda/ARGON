@@ -38,20 +38,29 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Calculate
+import androidx.compose.material.icons.rounded.Chat
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.ShoppingBag
 import androidx.compose.material.icons.rounded.Sort
+import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.rounded.Work
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -86,6 +95,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.argon.launcher.core.data.AppCategorizer
 import com.argon.launcher.core.data.AppEntry
+import com.argon.launcher.core.model.CategoryBarPosition
+import com.argon.launcher.core.model.DrawerCategory
 import com.argon.launcher.core.model.DrawerFolder
 import com.argon.launcher.core.model.DrawerLayoutType
 import com.argon.launcher.core.model.DrawerSortMode
@@ -290,38 +301,6 @@ fun AppDrawerScreen(
                 }
             }
 
-            // Category Filter Bar
-            if (drawerCfg.showCategories && searchQuery.isBlank()) {
-                LazyRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(allCategories, key = { it.id }) { cat ->
-                        val selected = selectedCategoryId == cat.id
-                        LiquidGlassSurface(
-                            palette = palette.copy(
-                                glassTint = if (selected) palette.accent.copy(alpha = 0.28f) else palette.glassTint
-                            ),
-                            cornerRadius = 18.dp,
-                            borderColor = if (selected) palette.accent else palette.glassBorder,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(18.dp))
-                                .clickable { selectedCategoryId = cat.id }
-                        ) {
-                            Text(
-                                text = cat.name,
-                                color = if (selected) palette.accent else palette.textPrimary,
-                                fontSize = 12.sp,
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                fontFamily = fontFamily,
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
-                            )
-                        }
-                    }
-                }
-            }
-
             // Thumb-reachability top spacer
             if (drawerCfg.moveIconsDown && searchQuery.isBlank()) {
                 Spacer(modifier = Modifier.height(64.dp))
@@ -414,6 +393,18 @@ fun AppDrawerScreen(
                     }
                 } else {
                     Row(modifier = Modifier.fillMaxSize()) {
+                        if (drawerCfg.showCategories &&
+                            drawerCfg.barPosition == CategoryBarPosition.LEFT &&
+                            searchQuery.isBlank()
+                        ) {
+                            DrawerCategoryRail(
+                                categories = allCategories,
+                                selectedId = selectedCategoryId,
+                                showLabels = drawerCfg.showCategoryLabels,
+                                palette = palette,
+                                onSelect = { selectedCategoryId = it }
+                            )
+                        }
                         Column(modifier = Modifier.weight(1f)) {
                             // Recently Used Strip inside Drawer
                             if (recentApps.isNotEmpty() && selectedCategoryId == "all") {
@@ -500,6 +491,7 @@ fun AppDrawerScreen(
                                                 fontFamily = fontFamily,
                                                 fontScale = config.theme.fontScale,
                                                 badgeCount = state.badges[app.packageName] ?: 0,
+                                                iconGlass = config.theme.iconGlass,
                                                 onClick = { viewModel.launchApp(app) },
                                                 onLongClick = { selectedAppForMenu = app }
                                             )
@@ -578,7 +570,7 @@ fun AppDrawerScreen(
                                 onSelectLetter = { letter ->
                                     val idx = visibleApps.indexOfFirst { app ->
                                         val name = (config.customAppLabels[app.key] ?: app.label).uppercase()
-                                        if (letter == '#') !name.firstOrNull()?.isLetter()!!
+                                        if (letter == '#') name.firstOrNull()?.isLetter() != true
                                         else name.startsWith(letter)
                                     }
                                     if (idx >= 0) {
@@ -592,6 +584,71 @@ fun AppDrawerScreen(
                                     }
                                 }
                             )
+                        }
+
+                        if (drawerCfg.showCategories &&
+                            drawerCfg.barPosition == CategoryBarPosition.RIGHT &&
+                            searchQuery.isBlank()
+                        ) {
+                            DrawerCategoryRail(
+                                categories = allCategories,
+                                selectedId = selectedCategoryId,
+                                showLabels = drawerCfg.showCategoryLabels,
+                                palette = palette,
+                                onSelect = { selectedCategoryId = it }
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Floating Bottom Liquid Glass Category Bar (Drawer-inspired)
+            if (drawerCfg.showCategories &&
+                drawerCfg.barPosition == CategoryBarPosition.BOTTOM &&
+                searchQuery.isBlank()
+            ) {
+                LiquidGlassSurface(
+                    palette = palette,
+                    cornerRadius = 24.dp,
+                    blurRadiusDp = drawerCfg.blurIntensity,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 4.dp)
+                ) {
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        items(allCategories, key = { it.id }) { cat ->
+                            val selected = selectedCategoryId == cat.id
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(18.dp))
+                                    .background(
+                                        if (selected) palette.accent.copy(alpha = 0.22f)
+                                        else Color.Transparent
+                                    )
+                                    .clickable { selectedCategoryId = cat.id }
+                                    .padding(horizontal = 10.dp, vertical = 6.dp)
+                            ) {
+                                Icon(
+                                    imageVector = categoryIcon(cat.iconName),
+                                    contentDescription = cat.name,
+                                    tint = if (selected) palette.accent else palette.textSecondary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                if (drawerCfg.showCategoryLabels) {
+                                    Spacer(modifier = Modifier.height(2.dp))
+                                    Text(
+                                        text = cat.name,
+                                        color = if (selected) palette.accent else palette.textSecondary,
+                                        fontSize = 10.sp,
+                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                        maxLines = 1
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -1025,5 +1082,82 @@ private fun DrawerActionRow(
         Icon(icon, null, tint = palette.accent, modifier = Modifier.size(20.dp))
         Spacer(modifier = Modifier.width(12.dp))
         Text(label, color = palette.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+    }
+}
+
+@Composable
+private fun DrawerCategoryRail(
+    categories: List<DrawerCategory>,
+    selectedId: String,
+    showLabels: Boolean,
+    palette: ArgonResolvedPalette,
+    onSelect: (String) -> Unit
+) {
+    LiquidGlassSurface(
+        palette = palette,
+        cornerRadius = 22.dp,
+        modifier = Modifier
+            .fillMaxHeight()
+            .width(if (showLabels) 72.dp else 52.dp)
+            .padding(horizontal = 6.dp, vertical = 8.dp)
+    ) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            items(categories, key = { it.id }) { cat ->
+                val selected = selectedId == cat.id
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(
+                            if (selected) palette.accent.copy(alpha = 0.22f)
+                            else Color.Transparent
+                        )
+                        .clickable { onSelect(cat.id) }
+                        .padding(vertical = 8.dp, horizontal = 2.dp)
+                ) {
+                    Icon(
+                        imageVector = categoryIcon(cat.iconName),
+                        contentDescription = cat.name,
+                        tint = if (selected) palette.accent else palette.textSecondary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    if (showLabels) {
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = cat.name,
+                            color = if (selected) palette.accent else palette.textSecondary,
+                            fontSize = 8.5f.sp,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun categoryIcon(iconName: String): androidx.compose.ui.graphics.vector.ImageVector {
+    return when (iconName) {
+        "Apps" -> Icons.Rounded.Apps
+        "Chat" -> Icons.Rounded.Chat
+        "Public" -> Icons.Rounded.Public
+        "Group" -> Icons.Rounded.Group
+        "PlayCircle" -> Icons.Rounded.PlayCircle
+        "SportsEsports" -> Icons.Rounded.SportsEsports
+        "Work" -> Icons.Rounded.Work
+        "AccountBalance" -> Icons.Rounded.AccountBalance
+        "ShoppingBag" -> Icons.Rounded.ShoppingBag
+        "Build" -> Icons.Rounded.Build
+        "Settings" -> Icons.Rounded.Settings
+        else -> Icons.Rounded.Folder
     }
 }

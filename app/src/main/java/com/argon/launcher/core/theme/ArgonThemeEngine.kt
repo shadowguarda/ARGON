@@ -17,6 +17,8 @@ data class ArgonResolvedPalette(
     val accent: Color,
     val glassTint: Color,
     val glassBorder: Color,
+    val tileBorder: Color,
+    val focusBorder: Color,
     val surfaceBackground: Color,
     val backgroundGradientStart: Color,
     val backgroundGradientEnd: Color,
@@ -108,6 +110,81 @@ object ArgonThemeEngine {
             surfaceCornerRadiusDp = 24f,
             iconCornerRadiusDp = 16f,
             iconShape = IconShapeType.TEARDROP
+        ),
+        // Authentic Omarchy Themes from Omalauncher
+        ArgonTheme(
+            id = "tokyo_night",
+            name = "Tokyo Night",
+            mode = ThemeMode.DARK,
+            useDynamicColors = false,
+            accentColorHex = "#7AA2F7",
+            glassTintHex = "#1A1B26",
+            tileBorderHex = "#414868",
+            focusBorderHex = "#7AA2F7",
+            backgroundGradientStartHex = "#13141C",
+            backgroundGradientEndHex = "#24283B",
+            blurRadiusDp = 16f,
+            glassOpacity = 0.72f,
+            surfaceCornerRadiusDp = 14f,
+            iconCornerRadiusDp = 12f,
+            cornerScale = 0.75f,
+            iconShape = IconShapeType.ROUNDED_SQUARE,
+            fontFamily = FontFamilyType.MONOSPACE
+        ),
+        ArgonTheme(
+            id = "catppuccin",
+            name = "Catppuccin",
+            mode = ThemeMode.DARK,
+            useDynamicColors = false,
+            accentColorHex = "#89B4FA",
+            glassTintHex = "#1E1E2E",
+            tileBorderHex = "#585B70",
+            focusBorderHex = "#89B4FA",
+            backgroundGradientStartHex = "#161622",
+            backgroundGradientEndHex = "#313244",
+            blurRadiusDp = 18f,
+            glassOpacity = 0.70f,
+            surfaceCornerRadiusDp = 16f,
+            iconCornerRadiusDp = 14f,
+            iconShape = IconShapeType.SQUIRCLE,
+            fontFamily = FontFamilyType.MONOSPACE
+        ),
+        ArgonTheme(
+            id = "gruvbox",
+            name = "Gruvbox",
+            mode = ThemeMode.DARK,
+            useDynamicColors = false,
+            accentColorHex = "#7DAEA3",
+            glassTintHex = "#282828",
+            tileBorderHex = "#665C54",
+            focusBorderHex = "#D8A657",
+            backgroundGradientStartHex = "#1E1E1E",
+            backgroundGradientEndHex = "#3C3836",
+            blurRadiusDp = 14f,
+            glassOpacity = 0.76f,
+            surfaceCornerRadiusDp = 12f,
+            iconCornerRadiusDp = 10f,
+            cornerScale = 0.5f,
+            iconShape = IconShapeType.ROUNDED_SQUARE,
+            fontFamily = FontFamilyType.MONOSPACE
+        ),
+        ArgonTheme(
+            id = "nord",
+            name = "Nord",
+            mode = ThemeMode.DARK,
+            useDynamicColors = false,
+            accentColorHex = "#81A1C1",
+            glassTintHex = "#2E3440",
+            tileBorderHex = "#4C566A",
+            focusBorderHex = "#88C0D0",
+            backgroundGradientStartHex = "#222730",
+            backgroundGradientEndHex = "#3B4252",
+            blurRadiusDp = 18f,
+            glassOpacity = 0.70f,
+            surfaceCornerRadiusDp = 16f,
+            iconCornerRadiusDp = 14f,
+            iconShape = IconShapeType.SQUIRCLE,
+            fontFamily = FontFamilyType.MONOSPACE
         )
     )
 
@@ -148,11 +225,16 @@ object ArgonThemeEngine {
             if (isDark) Color(0xFF162038) else Color(0xFFCBD5E1)
         )
 
+        val tileBorder = parseHexColor(theme.tileBorderHex, if (isDark) Color(0xFF414868) else Color(0xFFCBD5E1))
+        val focusBorder = parseHexColor(theme.focusBorderHex, accent)
+
         return ArgonResolvedPalette(
             isDark = isDark,
             accent = accent,
             glassTint = glassTint.copy(alpha = theme.glassOpacity.coerceIn(0.15f, 0.95f)),
             glassBorder = if (isDark) Color.White.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.55f),
+            tileBorder = tileBorder,
+            focusBorder = focusBorder,
             surfaceBackground = if (isDark) Color(0xFF0E1322) else Color(0xFFF8FAFC),
             backgroundGradientStart = gradStart,
             backgroundGradientEnd = gradEnd,

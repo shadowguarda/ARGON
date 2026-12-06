@@ -66,9 +66,11 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.argon.launcher.core.model.CategoryBarPosition
 import com.argon.launcher.core.model.DrawerLayoutType
 import com.argon.launcher.core.model.FontFamilyType
 import com.argon.launcher.core.model.GestureActionType
+import com.argon.launcher.core.model.IconGlassMode
 import com.argon.launcher.core.model.IconShapeType
 import com.argon.launcher.core.model.PageTransitionType
 import com.argon.launcher.core.model.ThemeMode
@@ -359,6 +361,40 @@ fun CustomizationStudioScreen(
                                 ) { v -> viewModel.updateHome { it.copy(wallpaperDim = v) } }
 
                                 StudioToggleRow(
+                                    title = "Framed App Tiles (Omarchy)",
+                                    subtitle = "Render frosted bordered tiles around home icons",
+                                    checked = config.home.appTiles,
+                                    palette = palette
+                                ) { v -> viewModel.updateHome { it.copy(appTiles = v) } }
+
+                                StudioSliderRow(
+                                    title = "Tile Border Width",
+                                    value = config.home.tileBorderWidthDp,
+                                    range = 0f..3f,
+                                    steps = 0,
+                                    displayValue = "${String.format("%.1f", config.home.tileBorderWidthDp)} dp",
+                                    palette = palette
+                                ) { v -> viewModel.updateHome { it.copy(tileBorderWidthDp = v) } }
+
+                                StudioSliderRow(
+                                    title = "Inner Grid Gaps",
+                                    value = config.home.gapsInDp,
+                                    range = 0f..20f,
+                                    steps = 0,
+                                    displayValue = "${config.home.gapsInDp.roundToInt()} dp",
+                                    palette = palette
+                                ) { v -> viewModel.updateHome { it.copy(gapsInDp = v) } }
+
+                                StudioSliderRow(
+                                    title = "Outer Edge Padding",
+                                    value = config.home.gapsOutDp,
+                                    range = 4f..32f,
+                                    steps = 0,
+                                    displayValue = "${config.home.gapsOutDp.roundToInt()} dp",
+                                    palette = palette
+                                ) { v -> viewModel.updateHome { it.copy(gapsOutDp = v) } }
+
+                                StudioToggleRow(
                                     title = "Show App Labels",
                                     subtitle = "Display app names on home grid",
                                     checked = config.home.showLabels,
@@ -438,11 +474,26 @@ fun CustomizationStudioScreen(
                                 ) { v -> viewModel.updateDrawer { it.copy(opacity = v) } }
 
                                 StudioToggleRow(
-                                    title = "Category Filter Bar",
+                                    title = "Category Bar",
                                     subtitle = "Auto-organized app categories",
                                     checked = config.drawer.showCategories,
                                     palette = palette
                                 ) { v -> viewModel.updateDrawer { it.copy(showCategories = v) } }
+
+                                EnumSelectorRow(
+                                    title = "Category Bar Position (Drawer)",
+                                    options = CategoryBarPosition.entries,
+                                    selected = config.drawer.barPosition,
+                                    labelOf = { it.name.lowercase().replaceFirstChar(Char::uppercase) },
+                                    palette = palette
+                                ) { pos -> viewModel.updateDrawer { it.copy(barPosition = pos) } }
+
+                                StudioToggleRow(
+                                    title = "Category Bar Labels",
+                                    subtitle = "Show names under category icons",
+                                    checked = config.drawer.showCategoryLabels,
+                                    palette = palette
+                                ) { v -> viewModel.updateDrawer { it.copy(showCategoryLabels = v) } }
 
                                 StudioToggleRow(
                                     title = "A–Z Index Strip",
@@ -535,6 +586,14 @@ fun CustomizationStudioScreen(
                                     palette = palette
                                 ) { shape -> viewModel.updateTheme { it.copy(iconShape = shape) } }
 
+                                EnumSelectorRow(
+                                    title = "Icon Glass (Supernova)",
+                                    options = IconGlassMode.entries,
+                                    selected = theme.iconGlass,
+                                    labelOf = { it.name.lowercase().replaceFirstChar(Char::uppercase) },
+                                    palette = palette
+                                ) { glass -> viewModel.updateTheme { it.copy(iconGlass = glass) } }
+
                                 StudioSliderRow(
                                     title = "Icon Corner Radius",
                                     value = theme.iconCornerRadiusDp,
@@ -609,6 +668,15 @@ fun CustomizationStudioScreen(
                                     displayValue = "${theme.surfaceCornerRadiusDp.roundToInt()} dp",
                                     palette = palette
                                 ) { v -> viewModel.updateTheme { it.copy(surfaceCornerRadiusDp = v) } }
+
+                                StudioSliderRow(
+                                    title = "Corner Scale (0 = Square)",
+                                    value = theme.cornerScale,
+                                    range = 0f..2f,
+                                    steps = 0,
+                                    displayValue = "${String.format("%.2f", theme.cornerScale)}x",
+                                    palette = palette
+                                ) { v -> viewModel.updateTheme { it.copy(cornerScale = v) } }
 
                                 EnumSelectorRow(
                                     title = "Typography",
