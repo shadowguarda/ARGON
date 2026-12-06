@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0-recovery] - 2026-12-06
+### Restored
+- **Supernova:** Full 16 `IconShapeType` geometries (Squircle, Pebble, Vessel, Flower, Platform, Polygons), `IconGlassMode` (`OFF`, `FROSTED`, `CLEAR`, `SMOKED`), and all 16 `PageTransitionType` scroll effects.
+- **Omalauncher:** Authentic Omarchy themes (`Tokyo Night`, `Catppuccin`, `Gruvbox`, `Nord`), framed app tiles (`appTiles`), configurable tile borders (`tileBorderWidthDp`, `tileBorderHex`, `focusBorderHex`), `cornerScale`, and `gapsIn`/`gapsOut` grid spacing.
+- **Drawer:** Floating Liquid Glass Category Bar with configurable `CategoryBarPosition` (`BOTTOM`, `LEFT`, `RIGHT`) and toggleable category labels.
+- Added [ARGON_RECOVERY_REPORT.md](ARGON_RECOVERY_REPORT.md) with full source audit and feature matrix.
+
 ## [1.0.0] - 2026-12-06
 ### Added
 - Initial unified release of **ARGON** (*"Your Android. Your Rules."*).

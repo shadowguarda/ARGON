@@ -10,12 +10,52 @@ enum class ThemeMode {
 
 @Serializable
 enum class IconShapeType {
-    SYSTEM, CIRCLE, SQUIRCLE, ROUNDED_SQUARE, TEARDROP, HEXAGON
+    SYSTEM,
+    CIRCLE,
+    SQUIRCLE,
+    ROUNDED_SQUARE,
+    SQUARE,
+    TEARDROP,
+    HEXAGON,
+    PEBBLE,
+    VESSEL,
+    PENTAGON,
+    HEXAGON_ROUNDED,
+    HEPTAGON,
+    OCTAGON,
+    CROP,
+    FLOWER,
+    PLATFORM
+}
+
+@Serializable
+enum class IconGlassMode {
+    OFF, FROSTED, CLEAR, SMOKED
 }
 
 @Serializable
 enum class PageTransitionType {
-    NONE, DEPTH, ZOOM, CUBE, FADE
+    NONE,
+    SIMPLE,
+    ZOOM,
+    ACCORDION,
+    FLIP,
+    DEPTH,
+    CUBE,
+    CARD_STACK,
+    TABLET,
+    REVOLVING_DOOR,
+    FLIP_VERTICAL,
+    IN_AND_OUT,
+    GLASS,
+    WIPE,
+    ZOOM_FADE,
+    THROW
+}
+
+@Serializable
+enum class CategoryBarPosition {
+    BOTTOM, LEFT, RIGHT
 }
 
 @Serializable
@@ -61,6 +101,10 @@ data class ArgonTheme(
     val surfaceCornerRadiusDp: Float = 24f,
     val iconCornerRadiusDp: Float = 16f,
     val iconShape: IconShapeType = IconShapeType.SQUIRCLE,
+    val iconGlass: IconGlassMode = IconGlassMode.OFF,
+    val cornerScale: Float = 1.0f,
+    val tileBorderHex: String = "#414868",
+    val focusBorderHex: String = "#38BDF8",
     val fontFamily: FontFamilyType = FontFamilyType.DEFAULT,
     val fontScale: Float = 1.0f,
     val animationSpeed: Float = 1.0f,
@@ -80,7 +124,11 @@ data class HomeConfig(
     val wallpaperDim: Float = 0.18f,
     val wallpaperParallax: Boolean = true,
     val autoAddNewApps: Boolean = false,
-    val defaultPageIndex: Int = 0
+    val defaultPageIndex: Int = 0,
+    val appTiles: Boolean = false,
+    val tileBorderWidthDp: Float = 1f,
+    val gapsInDp: Float = 8f,
+    val gapsOutDp: Float = 14f
 )
 
 @Serializable
@@ -109,7 +157,9 @@ data class DrawerConfig(
     val iconSizeDp: Float = 52f,
     val itemSpacingDp: Float = 12f,
     val blurIntensity: Float = 24f,
-    val opacity: Float = 0.78f
+    val opacity: Float = 0.78f,
+    val barPosition: CategoryBarPosition = CategoryBarPosition.BOTTOM,
+    val showCategoryLabels: Boolean = true
 )
 
 @Serializable
